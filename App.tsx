@@ -13,9 +13,10 @@ import downloaderService from './common/services/downloader.ts';
 import storageService from './common/services/storageService.ts';
 import { parseBackupText } from './common/services/backupService.ts';
 import { sanitizeShoppingListDataForBackup } from './common/services/shoppingListMigrationCategories.ts';
-import { getVisibleCategories } from './common/services/categoryService.ts';
-import { getClipboardDisplayName } from './common/services/itemService.ts';
-import type { ShoppingListItem } from './types.ts';
+import {
+  formatShopViewAsMarkdown,
+  formatShopViewItemsOnly,
+} from './common/services/clipboardService.ts';
 import { IconAlertTriangle } from './common/components/icons/index.ts';
 import { AppConfig } from './00configs/app.ts';
 import { LongPressProvider } from './common/longPressTooltip/LongPressProvider.tsx';
@@ -353,38 +354,14 @@ const AppContent: React.FC = () => {
   }, [isSearching, searchTerm, currentCategories, itemMap, showOnlyUrgent, showOnlyDefaultCompleted, advancedMode, isSpecialFilterActive]);
 
   const handleCopyMarkdownToClipboard = useCallback(() => {
-    const categoriesToCopy = data.shopCategories;
+    const onlyUrgent = advancedMode && showOnlyUrgent;
+    const markdownString = formatShopViewAsMarkdown(
+      data.shopCategories,
+      itemMap,
+      { hideCompleted, onlyUrgent }
+    );
 
-    // Use the global hideCompleted state, ignoring search and urgent filters for this action.
-    const visibleCategories = getVisibleCategories(categoriesToCopy, itemMap, hideCompleted);
-
-    if (visibleCategories.length === 0) {
-      alert(t('alerts.clipboard.nothingToCopy'));
-      return;
-    }
-    
-    const markdownString = visibleCategories.map(category => {
-      let itemsToRender = category.itemIds
-        .map(itemId => itemMap.get(itemId))
-        .filter((item): item is ShoppingListItem => !!item)
-        .filter(item => !(item.nameExport && item.nameExport.trim().match(/^-+$/)));
-      
-      if (hideCompleted) {
-        itemsToRender = itemsToRender.filter(item => item.amount !== '0');
-      }
-
-      if (itemsToRender.length === 0) return '';
-
-      const categoryTitle = `## ${category.name}`;
-      const itemList = itemsToRender.map(item => {
-        const checkbox = item.amount === '0' ? '[x]' : '[ ]';
-        const displayName = getClipboardDisplayName(item);
-        return `- ${checkbox} ${displayName}`;
-      }).join('\n');
-      return `${categoryTitle}\n${itemList}`;
-    }).filter(Boolean).join('\n\n');
-
-    if (!markdownString.trim()) {
+    if (!markdownString) {
       alert(t('alerts.clipboard.nothingToCopy'));
       return;
     }
@@ -395,31 +372,27 @@ const AppContent: React.FC = () => {
       console.error('Failed to copy markdown: ', err);
       alert(t('alerts.clipboard.genericError'));
     });
-  }, [data.shopCategories, itemMap, hideCompleted, t]);
+  }, [
+    data.shopCategories,
+    itemMap,
+    hideCompleted,
+    advancedMode,
+    showOnlyUrgent,
+    t,
+  ]);
 
   const handleCopyUncheckedItemsToClipboard = useCallback(() => {
-    const categoriesToCopy = data.shopCategories;
+    const onlyUrgent = advancedMode && showOnlyUrgent;
+    const textToCopy = formatShopViewItemsOnly(
+      data.shopCategories,
+      itemMap,
+      { hideCompleted, onlyUrgent }
+    );
 
-    // Use getVisibleCategories to respect hideUntilReset, but pass hideCompleted=true to filter out checked items
-    const visibleCategories = getVisibleCategories(categoriesToCopy, itemMap, true);
-
-    const uncheckedItems: string[] = [];
-    visibleCategories.forEach(category => {
-      category.itemIds.forEach(itemId => {
-        const item = itemMap.get(itemId);
-        if (item && item.amount !== '0' && !(item.nameExport && item.nameExport.trim().match(/^-+$/))) {
-          const displayName = getClipboardDisplayName(item);
-          uncheckedItems.push(displayName);
-        }
-      });
-    });
-
-    if (uncheckedItems.length === 0) {
+    if (!textToCopy) {
       alert(t('alerts.clipboard.noUncheckedItems'));
       return;
     }
-
-    const textToCopy = uncheckedItems.join('\n');
 
     navigator.clipboard.writeText(textToCopy).then(() => {
       alert(t('alerts.clipboard.uncheckedSuccess'));
@@ -427,7 +400,14 @@ const AppContent: React.FC = () => {
       console.error('Failed to copy unchecked items: ', err);
       alert(t('alerts.clipboard.genericError'));
     });
-  }, [data.shopCategories, itemMap, t]);
+  }, [
+    data.shopCategories,
+    itemMap,
+    hideCompleted,
+    advancedMode,
+    showOnlyUrgent,
+    t,
+  ]);
   
   const handleAutoEditComplete = useCallback(() => setItemToAutoEditId(null), []);
 

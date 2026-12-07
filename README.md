@@ -26,6 +26,18 @@ this section of `README.md`.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased] - 2026-12-07
+
+### Changed
+- **Clipboard Export Filtering & Service Extraction**:
+  - Extracted shop-view clipboard filtering and formatting into
+    `common/services/clipboardService.ts` with logic unit tests in
+    `testing/suites/services/clipboardService.test.suite.ts`.
+  - Both *More* clipboard commands now filter to urgent items
+    (`isUrgent` or `isUrgentOnce`) when *Urgent* mode is active and
+    unify checked-item handling via `hideCompleted` (*Show checked
+    items also*).
+
 ## [Unreleased] - 2026-11-15
 
 ### Added
