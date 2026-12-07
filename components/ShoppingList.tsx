@@ -53,6 +53,7 @@ interface ShoppingListProps {
   enableSplitItemNames: boolean;
   lastInteractedInHomeViewId: string | null;
   onSetLastInteractedInHomeViewId: (id: string | null) => void;
+  onShowCompleted?: () => void;
 }
 
 const ShoppingList: React.FC<ShoppingListProps> = ({
@@ -85,6 +86,7 @@ const ShoppingList: React.FC<ShoppingListProps> = ({
   enableSplitItemNames,
   lastInteractedInHomeViewId,
   onSetLastInteractedInHomeViewId,
+  onShowCompleted,
 }) => {
   const { t } = useLocalization();
   const [editingItemInfo, setEditingItemInfo] = useState<{ id: string; categoryId: string; } | null>(null);
@@ -162,7 +164,8 @@ const ShoppingList: React.FC<ShoppingListProps> = ({
   
   const { handleMoveItemUp, handleMoveItemDown } = useShoppingListActions(
     categories,
-    onReorderItem
+    onReorderItem,
+    onShowCompleted
   );
 
   const handleOpenEditModal = useCallback((itemId: string, categoryId: string) => {

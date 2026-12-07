@@ -47,32 +47,55 @@ export const deleteItem = (data: ShoppingListData, id: string): ShoppingListData
     };
 };
 
-export const cloneItem = (data: ShoppingListData, itemId: string): ShoppingListData => {
-    const originalItem = data.items.find(i => i.id === itemId);
-    if (!originalItem) return data;
+export const cloneItemWithId = (
+    data: ShoppingListData,
+    itemId: string
+): [ShoppingListData, string | null] => {
+    const originalItem = data.items.find(
+        i => i.id === itemId
+    );
+    if (!originalItem) {
+        return [data, null];
+    }
 
     const newItemId = crypto.randomUUID();
-    const newItem: ShoppingListItem = { ...originalItem, id: newItemId };
+    const newItem: ShoppingListItem = {
+        ...originalItem,
+        id: newItemId,
+    };
 
-    const cloneInCategories = (categories: Category[]): Category[] => {
+    const cloneInCategories = (
+        categories: Category[]
+    ): Category[] => {
         return categories.map(cat => {
             if (cat.itemIds.includes(itemId)) {
                 const index = cat.itemIds.indexOf(itemId);
                 const newItemIds = [...cat.itemIds];
-                newItemIds.splice(index + 1, 0, newItemId); // Insert after original
+                // Insert immediately after original item
+                newItemIds.splice(index + 1, 0, newItemId);
                 return { ...cat, itemIds: newItemIds };
             }
             return cat;
         });
     };
 
-    return {
+    const newData: ShoppingListData = {
         ...data,
         items: [...data.items, newItem],
-        shopCategories: cloneInCategories(data.shopCategories),
-        homeCategories: cloneInCategories(data.homeCategories),
+        shopCategories: cloneInCategories(
+            data.shopCategories
+        ),
+        homeCategories: cloneInCategories(
+            data.homeCategories
+        ),
     };
+    return [newData, newItemId];
 };
+
+export const cloneItem = (
+    data: ShoppingListData,
+    itemId: string
+): ShoppingListData => cloneItemWithId(data, itemId)[0];
 
 export const reorderItem = (data: ShoppingListData, source: ItemLocation, destination: ItemLocation, mode: ViewMode): ShoppingListData => {
     const categoriesKey = mode === 'shop' ? 'shopCategories' : 'homeCategories';

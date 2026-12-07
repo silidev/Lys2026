@@ -29,6 +29,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased] - 2026-12-07
 
 ### Changed
+- **Shop View Completion Checkmark**:
+  - Added `isItemCompleted` in `common/services/itemService.ts`
+    with unit tests in
+    `testing/suites/services/itemService.test.suite.ts`.
+  - Displayed a green `IconCheck` inside the existing Shop view
+    checkbox button (`ShoppingListItem.tsx`) when an item is
+    completed (`amount === '0'`), without altering the box itself.
 - **Clipboard Export Filtering & Service Extraction**:
   - Extracted shop-view clipboard filtering and formatting into
     `common/services/clipboardService.ts` with logic unit tests in
@@ -37,6 +44,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
     (`isUrgent` or `isUrgentOnce`) when *Urgent* mode is active and
     unify checked-item handling via `hideCompleted` (*Show checked
     items also*).
+- **Item Duplication Auto-Edit**:
+  - Added `cloneItemWithId` in `common/services/listService.ts` and
+    updated `handleCloneItem` so duplicating an item immediately opens
+    the newly cloned item in `ItemEditModal`.
+- **Move Up/Down Shows Completed Items**:
+  - Pressing an item's move-up or move-down button now automatically
+    enables *Show checked items also* (`hideCompleted = false`) via
+    `useShoppingListActions` (`hooks/useShoppingListActions.ts`).
 
 ## [Unreleased] - 2026-11-15
 

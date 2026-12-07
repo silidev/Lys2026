@@ -39,6 +39,7 @@ interface MainContentProps {
     enableSplitItemNames: boolean;
     lastInteractedInHomeViewId: string | null;
     onSetLastInteractedInHomeViewId: (id: string | null) => void;
+    onShowCompleted?: () => void;
 }
 
 const MainContent: React.FC<MainContentProps> = ({
@@ -46,7 +47,7 @@ const MainContent: React.FC<MainContentProps> = ({
     handleReorderItem, handleMoveItemToCategory, handleUpdateItem, handleToggleDefaultCompleted,
     handleToggleItemUrgent, handleToggleItemUrgentOnce, onToggleHideUntilReset,
     onUpdateCategoryName, hideCompleted, showOnlyUrgent, showOnlyDefaultCompleted, searchTerm, setSearchTerm, onClearSearch, addItemInputRef,
-    handleAddCategoryAndMoveItem, itemToAutoEditId, onAutoEditComplete, advancedMode, enableSplitItemNames, lastInteractedInHomeViewId, onSetLastInteractedInHomeViewId
+    handleAddCategoryAndMoveItem, itemToAutoEditId, onAutoEditComplete, advancedMode, enableSplitItemNames, lastInteractedInHomeViewId, onSetLastInteractedInHomeViewId, onShowCompleted
 }) => (
     <main className={`py-4 ${AppConfig.mainContentVerticalSpacingClass} ${AppConfig.screenEdgeHorizontalPaddingClass}`} data-testid="main-content">
         <AddItemForm ref={addItemInputRef} onAddItem={handleAddItem} value={searchTerm} onChange={setSearchTerm} onClear={onClearSearch} />
@@ -80,6 +81,7 @@ const MainContent: React.FC<MainContentProps> = ({
             enableSplitItemNames={enableSplitItemNames}
             lastInteractedInHomeViewId={lastInteractedInHomeViewId}
             onSetLastInteractedInHomeViewId={onSetLastInteractedInHomeViewId}
+            onShowCompleted={onShowCompleted}
         />
     </main>
 );

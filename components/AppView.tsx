@@ -120,6 +120,7 @@ interface AppViewProps {
     handleCloseStartupModal: () => void;
     lastInteractedInHomeViewId: string | null;
     onSetLastInteractedInHomeViewId: (id: string | null) => void;
+    handleShowCompleted?: () => void;
 }
 
 const AppView: React.FC<AppViewProps> = ({
@@ -144,7 +145,7 @@ const AppView: React.FC<AppViewProps> = ({
     confirmRestoreModalTitle, confirmRestoreModalConfirmText, confirmRestoreModalContent,
     errorModalState, handleCloseErrorModal,
     startupFindings, isStartupModalOpen, handleCloseStartupModal,
-    lastInteractedInHomeViewId, onSetLastInteractedInHomeViewId
+    lastInteractedInHomeViewId, onSetLastInteractedInHomeViewId, handleShowCompleted
 }) => (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen font-sans text-gray-900 dark:text-gray-100 py-2 sm:py-4 lg:py-6 flex justify-center items-start">
         <div className="w-full max-w-2xl">
@@ -210,6 +211,7 @@ const AppView: React.FC<AppViewProps> = ({
                     enableSplitItemNames={enableSplitItemNames}
                     lastInteractedInHomeViewId={lastInteractedInHomeViewId}
                     onSetLastInteractedInHomeViewId={onSetLastInteractedInHomeViewId}
+                    onShowCompleted={handleShowCompleted}
                 />
             </div>
             <AppFooter

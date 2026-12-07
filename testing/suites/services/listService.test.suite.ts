@@ -68,6 +68,24 @@ const testCloneItem = () => {
     assertEquals(cloneIndex, milkIndex + 1, "Clone should be placed immediately after original");
 };
 
+const testCloneItemWithId = () => {
+    const data = getBaseData();
+    const [newData, newId] = listService.cloneItemWithId(
+        data,
+        '1'
+    );
+
+    assertEquals(newId !== null, true);
+    assertEquals(newData.items.length, 3);
+    const cloned = newData.items.find(i => i.id === newId);
+    assertEquals(cloned?.name, 'Milk');
+
+    const [unchanged, missingId] =
+        listService.cloneItemWithId(data, 'does-not-exist');
+    assertEquals(missingId, null);
+    assertEquals(unchanged, data);
+};
+
 const testReorderItemWithinCategory = () => {
     const data = getBaseData();
     data.shopCategories[0].itemIds.push('3'); // Add another item to reorder
@@ -236,6 +254,7 @@ export function listServiceTestSuite() {
         runLogicTest('List Service: addItem adds an item correctly', testAddItem, SUITE_NAME, FILE_PATH),
         runLogicTest('List Service: deleteItem removes an item from all lists', testDeleteItem, SUITE_NAME, FILE_PATH),
         runLogicTest('List Service: cloneItem creates a duplicate item in the same categories', testCloneItem, SUITE_NAME, FILE_PATH),
+        runLogicTest('List Service: cloneItemWithId returns new cloned item ID and null for missing ID', testCloneItemWithId, SUITE_NAME, FILE_PATH),
         runLogicTest('List Service: reorderItem moves an item within a category', testReorderItemWithinCategory, SUITE_NAME, FILE_PATH),
         runLogicTest('List Service: reorderItem moves an item between categories', testReorderItemBetweenCategories, SUITE_NAME, FILE_PATH),
         runLogicTest('List Service: moveItemToCategory moves an item to another category in one mode', testMoveItemToCategory, SUITE_NAME, FILE_PATH),

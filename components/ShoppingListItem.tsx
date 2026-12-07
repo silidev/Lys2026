@@ -2,12 +2,22 @@ const FILE_PATH = 'components/ShoppingListItem.tsx';
 
 import React, { useState } from 'react';
 import { ShoppingListItem as ShoppingListItemType, ViewMode } from '../types';
-import { IconChevronUp, IconChevronDown, IconPencil } from '../common/components/icons/index.ts';
-import { useLongPressTooltip } from '../common/longPressTooltip/LongPressProvider.tsx';
+import {
+  IconChevronUp,
+  IconChevronDown,
+  IconPencil,
+  IconCheck,
+} from '../common/components/icons/index.ts';
+import {
+  useLongPressTooltip,
+} from '../common/longPressTooltip/LongPressProvider.tsx';
 import { useLocalization } from '../localization/i18n.ts';
 import { AppConfig } from '../00configs/app.ts';
 import AmountControl from './AmountControl.tsx';
-import { getDisplayName } from '../common/services/itemService.ts';
+import {
+  getDisplayName,
+  isItemCompleted,
+} from '../common/services/itemService.ts';
 import ClickableText from './ClickableText.tsx';
 
 interface ShoppingListItemProps {
@@ -91,7 +101,7 @@ const ShoppingListItemComponent: React.FC<ShoppingListItemProps> = ({
   const displayName = getDisplayName(item, mode);
   
   const borderClass = item.defaultCompleted ? 'border-2 border-yellow-400 dark:border-yellow-500' : 'border border-gray-200 dark:border-gray-700';
-  const isCompleted = item.amount === '0';
+  const isCompleted = isItemCompleted(item);
   const isShopWithCheckbox =
     mode === 'shop' && AppConfig.enableShopItemCompletionCheckbox;
 
@@ -236,7 +246,18 @@ const ShoppingListItemComponent: React.FC<ShoppingListItemProps> = ({
           )}
           title={t('shoppingListItem.tooltips.checkbox')}
           {...longPressHandlers}
-        />
+        >
+          {isCompleted && (
+            <IconCheck
+              id={`complete-item-${item.id}-checkmark`}
+              className="
+                h-6 w-6 text-green-600 dark:text-green-400
+              "
+              strokeWidth={3}
+              aria-hidden="true"
+            />
+          )}
+        </button>
         <div
           className={`
             flex flex-grow items-center justify-between

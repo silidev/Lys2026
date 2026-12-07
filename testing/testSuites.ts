@@ -53,6 +53,7 @@ import { appLocalStorageTestSuite } from './suites/app/App.localStorage.test.sui
 import { appClipboardTestSuite } from './suites/app/App.clipboard.test.suite.ts';
 import { pwaServiceTestSuite } from './suites/services/pwaService.test.suite.ts';
 import { clipboardServiceTestSuite } from './suites/services/clipboardService.test.suite.ts';
+import { useShoppingListActionsTestSuite } from './suites/hooks/useShoppingListActions.test.suite.ts';
 
 // It's important that these functions have names, as the test runner uses fn.name.
 const intentionalFailureTestSuiteFile = 'common/testing/services/tests/intentionalFailure.test.ts';
@@ -93,6 +94,7 @@ export const logicTestSuites: TestSuite[] = [
   usePreviousTestSuite,
   pwaServiceTestSuite,
   clipboardServiceTestSuite,
+  useShoppingListActionsTestSuite,
 ];
 
 // --- UI/Component/App Test Suites ---

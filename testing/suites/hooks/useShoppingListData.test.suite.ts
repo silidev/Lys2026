@@ -211,6 +211,50 @@ const testUndoMoveItemToCategory = async (user: User, mockStorage: MockStorageSe
     assertEquals(result.current.data.shopCategories.find(c => c.id === 's2')?.itemIds.length, 0);
 };
 
+const testCloneItemReturnsNewIdAndSupportsUndo = async (
+    _user: User,
+    mockStorage: MockStorageService
+) => {
+    const initialData: ShoppingListData = {
+        items: [{ id: '1', name: 'Milk', amount: '2' }],
+        shopCategories: [
+            { id: 's1', name: 'Dairy', itemIds: ['1'] },
+        ],
+        homeCategories: [
+            { id: 'h1', name: 'Fridge', itemIds: ['1'] },
+        ],
+    };
+    mockStorage.setItem('shopping-list-data', initialData);
+    const { result } = renderHook(() =>
+        useShoppingListData('shop', () => {})
+    );
+
+    let clonedId: string | null = null;
+    act(() => {
+        clonedId = result.current.handleCloneItem('1');
+    });
+
+    assertEquals(clonedId !== null, true);
+    assertEquals(result.current.data.items.length, 2);
+    assertEquals(
+        result.current.itemMap.get(clonedId!)?.name,
+        'Milk'
+    );
+    assertEquals(
+        result.current.data.shopCategories[0].itemIds,
+        ['1', clonedId!]
+    );
+
+    act(() => {
+        result.current.handleUndo();
+    });
+    assertEquals(result.current.data.items.length, 1);
+    assertEquals(
+        result.current.data.shopCategories[0].itemIds,
+        ['1']
+    );
+};
+
 export function useShoppingListDataTestSuite() {
     const SUITE_NAME = useShoppingListDataTestSuite.name;
     return [
@@ -223,5 +267,6 @@ export function useShoppingListDataTestSuite() {
         runComponentTest('useShoppingListData: should undo a restore', testUndoRestore, SUITE_NAME, FILE_PATH),
         runComponentTest('useShoppingListData: should undo reordering an item', testUndoReorderItem, SUITE_NAME, FILE_PATH),
         runComponentTest('useShoppingListData: should undo moving an item to another category', testUndoMoveItemToCategory, SUITE_NAME, FILE_PATH),
+        runComponentTest('useShoppingListData: should return cloned item ID on clone and support undo', testCloneItemReturnsNewIdAndSupportsUndo, SUITE_NAME, FILE_PATH),
     ];
 }

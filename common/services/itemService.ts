@@ -123,6 +123,10 @@ export const resetPotentiallyUrgentItems = (data: ShoppingListData, isUrgentMode
     }
 };
 
+export const isItemCompleted = (
+    item: ShoppingListItem
+): boolean => item.amount === '0';
+
 export const getDisplayName = (item: ShoppingListItem, mode: ViewMode): string => {
     if (mode === 'shop' && item.nameShop && item.nameShop.trim()) {
         return item.nameShop;

@@ -2,5 +2,8 @@
   "name": "Lysi",
   "description": "Smart, mobile-first shopping list.",
   "requestFramePermissions": [],
-  "prompt": ""
+  "prompt": "",
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

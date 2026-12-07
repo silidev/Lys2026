@@ -61,9 +61,22 @@ export const useShoppingListData = (
       setData(prevData => listService.deleteItem(prevData, id));
     }, [setData]);
     
-    const handleCloneItem = useCallback((id: string) => {
-        setData(prevData => listService.cloneItem(prevData, id));
-    }, [setData]);
+    const handleCloneItem = useCallback(
+        (id: string): string | null => {
+            let newItemId: string | null = null;
+            setData(prevData => {
+                const [newData, createdItemId] =
+                    listService.cloneItemWithId(
+                        prevData,
+                        id
+                    );
+                newItemId = createdItemId;
+                return newData;
+            });
+            return newItemId;
+        },
+        [setData]
+    );
   
     const handleReset = useCallback((isUrgentReset: boolean) => {
       setData(prevData => {

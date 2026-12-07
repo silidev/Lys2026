@@ -238,6 +238,44 @@ const testResetClearsHideUntilReset = () => {
     assertEquals(eggs?.hideUntilReset, false, "hideUntilReset should be cleared on reset (urgent mode)");
 };
 
+const testIsItemCompleted = () => {
+    assertEquals(
+        itemService.isItemCompleted({
+            id: '1',
+            name: 'Milk',
+            amount: '0',
+        }),
+        true,
+        'Item with amount "0" should be completed'
+    );
+    assertEquals(
+        itemService.isItemCompleted({
+            id: '2',
+            name: 'Bread',
+        }),
+        false,
+        'Item without amount should not be completed'
+    );
+    assertEquals(
+        itemService.isItemCompleted({
+            id: '3',
+            name: 'Eggs',
+            amount: '1',
+        }),
+        false,
+        'Item with amount "1" should not be completed'
+    );
+    assertEquals(
+        itemService.isItemCompleted({
+            id: '4',
+            name: 'Flour',
+            amount: '1kg',
+        }),
+        false,
+        'Item with non-zero text amount should not be completed'
+    );
+};
+
 export function itemServiceTestSuite() {
     const SUITE_NAME = itemServiceTestSuite.name;
     return [
@@ -251,5 +289,6 @@ export function itemServiceTestSuite() {
         runLogicTest('Item Service: getClipboardDisplayName returns correct string with amount prefix', testGetClipboardDisplayName, SUITE_NAME, FILE_PATH),
         runLogicTest('Item Service: toggleHideUntilReset flips the hideUntilReset state', testToggleHideUntilReset, SUITE_NAME, FILE_PATH),
         runLogicTest('Item Service: resetPotentiallyUrgentItems clears the hideUntilReset flag', testResetClearsHideUntilReset, SUITE_NAME, FILE_PATH),
+        runLogicTest('Item Service: isItemCompleted returns true only when amount is "0"', testIsItemCompleted, SUITE_NAME, FILE_PATH),
     ];
 }

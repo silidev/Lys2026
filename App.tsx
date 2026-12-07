@@ -162,6 +162,16 @@ const AppContent: React.FC = () => {
     }
   }, [searchTerm, handleAddItem, newItemDefaultCompleted, setShowOnlyDefaultCompleted]);
 
+  const handleCloneItemAndEdit = useCallback(
+    (id: string) => {
+      const newId = handleCloneItem(id);
+      if (newId) {
+        setItemToAutoEditId(newId);
+      }
+    },
+    [handleCloneItem]
+  );
+
   const handleModeChange = useCallback((newMode: ViewMode) => {
     setMode(newMode);
     handleFocusAddItem();
@@ -178,6 +188,10 @@ const AppContent: React.FC = () => {
     }
     handleFocusAddItem();
   }, [handleClearSearch, setHideCompleted, searchTerm, handleFocusAddItem]);
+
+  const handleShowCompleted = useCallback(() => {
+    setHideCompleted(false);
+  }, [setHideCompleted]);
 
   const handleToggleShowOnlyUrgent = useCallback(() => {
     setShowOnlyUrgent(prev => !prev);
@@ -508,7 +522,7 @@ const AppContent: React.FC = () => {
           handleUpdateItemAmount={handleUpdateItemAmount}
           handleToggleItemCompleted={handleToggleItemCompleted}
           handleDeleteItem={handleDeleteItem}
-          handleCloneItem={handleCloneItem}
+          handleCloneItem={handleCloneItemAndEdit}
           handleReorderItem={handleReorderItem}
           handleMoveItemToCategory={handleMoveItemToCategory}
           handleUpdateItem={handleUpdateItem}
@@ -561,6 +575,7 @@ const AppContent: React.FC = () => {
           handleCloseStartupModal={handleCloseStartupModal}
           lastInteractedInHomeViewId={lastInteractedInHomeViewId}
           onSetLastInteractedInHomeViewId={setLastInteractedInHomeViewId}
+          handleShowCompleted={handleShowCompleted}
         />
     </LongPressProvider>
   );
